@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tabularx}
+
+\title{Fish Detection in Underwater Video: Methods Draft}
+\author{\textbf{Michael Lee}}
+\date{\today}
+
+\begin{document}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\textbf{Draft in progress.} This project develops a single-class fish detector to be a part of the pipeline
+for the CDC 2026 Student Challenge - Modeling Life Underwater: A Fish Detection, Tracking, and Prediction Challenge. The current baseline uses RF-DETR
+Large on full-frame images. The training data combine the competition training
+split and its public detection/tracking supplement; a separate experiment adds
+a sequence-balanced sample of FishTrack23. The held-out official competition
+split has not yet been evaluated. Report the final data counts, selected model,
+and competition score here after experiments are complete.
+\end{abstract}
+
+\section*{Methods}
+
+\section{Introduce the problem}
+Given an RGB video frame, the model predicts a set of fish bounding boxes and
+associated confidence scores. The task is single-class object detection: all
+annotated fish are mapped to one class. At evaluation time, boxes below a
+confidence cutoff are discarded, and the remaining boxes are matched to ground
+truth independently in each frame. The competition score does not use the
+confidence values after this filtering step.
+
+The intended use is automatic fish localization in the competition's
+underwater imagery. The problem is suitable for supervised detection because
+the available datasets provide bounding-box labels. Small or distant fish,
+water turbidity, occlusion, and variation in camera and lighting conditions may
+make detection difficult. \emph{[Add a concise task motivation and cite the
+competition or application paper.]}
+
+\section{Introduce the dataset}
+The current CDC dataset bundle contains the official competition training
+images and public detection/tracking supplement. A deterministic, chunk-level
+split of this pool is used for internal validation. The official competition
+\texttt{validate} split is held out for final evaluation and is not used for
+training, checkpoint selection, or confidence-threshold selection.
+
+\begin{table}[ht]
+\centering
+\caption{Counts in the current CDC dataset bundle. Counts are images and
+bounding-box annotations after bundle preparation.}
+\begin{tabular}{lrr}
+\toprule
+Split & Images & Boxes \\
+\midrule
+Training & 2,493 & 12,062 \\
+Internal validation & 215 & 1,302 \\
+Official final holdout & 340 & 2,241 \\
+\bottomrule
+\end{tabular}
+\label{tab:data}
+\end{table}
+
+The training split contains 1,511 official competition training images and
+982 supplemental images. The internal validation split contains 85 official
+training images and 130 supplemental images. Validation groups are selected
+by chunk with seed 42, so frames from a selected chunk remain together. The
+official final holdout consists of the competition's 340-image
+\texttt{validate} split. \emph{[Confirm that these counts match the exact
+bundle used for every reported experiment. Add dataset citations, license
+terms, and the competition split description.]}
+
+For an auxiliary-data experiment, a separate bundle adds 2,493 FishTrack23
+training images to the 2,493 CDC training images. FishTrack23 images are sampled
+without replacement, round-robin across sequences, with seed 42. This gives a
+50/50 mixture by image count; it does not use FishTrack23's validation or test
+partitions. The CDC internal validation and official final holdout are copied
+unchanged from the baseline bundle. Koa records show validation through epoch
+14, with the best recorded
+competition checkpoint at epoch 2. \emph{[Confirm whether this run was stopped
+before its 100-epoch limit and whether it should be rerun to completion.]}
+
+\section{Introduce the model}
+The primary baseline is RF-DETR Large, initialized from the model's
+COCO-pretrained checkpoint and configured for one fish class. The pretrained
+90-class detection head is reinitialized for the one-class task. The baseline
+processes full frames at a configured resolution of $704\times704$; it does
+not use image tiling or the experimental convolutional input downsampler.
+\emph{[Record the RF-DETR package version, exact checkpoint identifier, code
+revision, and applicable software and weight licenses.]}
+
+Additional experiments under consideration include tiled inference/training
+and a trainable convolutional downsampler before RF-DETR. They should be
+reported as separate model variants with their own input transforms and
+inference procedures, rather than combined with the full-frame baseline.
+
+\section{Specify features and pre-processing}
+Images are RGB frames with pixel-valued bounding-box annotations. COCO
+annotations are converted to the detector's single \texttt{fish} category.
+Boxes are clipped to image boundaries during dataset preparation, and boxes
+smaller than one pixel in either dimension are omitted. The full-frame baseline
+uses RF-DETR's COCO data pipeline at resolution 704. \emph{[Confirm whether
+the transform resizes, pads, or crops each source aspect ratio; report the
+normalization, augmentation operations, and augmentation settings from the
+exact installed RF-DETR version.]}
+
+\section{Specify how the data is used to evaluate the model}
+The competition's internal validation split is used for checkpoint selection
+and confidence-threshold selection. It contains chunks held out from the
+competition training and supplemental data. The official \texttt{validate}
+split is reserved for one final evaluation after model and threshold choices
+are fixed. It has not yet been used to make development decisions.
+
+At each IoU threshold, predictions and ground-truth boxes are matched one to
+one within each frame among pairs whose IoU meets the threshold. Matching first
+maximizes the number of matches and then the total IoU. Pooled true positives,
+false positives, and false negatives are used to calculate F1. The competition
+score is the mean F1 over
+\[
+  \Theta=\{0.50,0.55,0.60,0.65,0.70,0.75,0.80,0.85\},\qquad
+  S_{\mathrm{CDC}}=\frac{1}{8}\sum_{\theta\in\Theta}
+  \frac{2\,\mathrm{TP}_{\theta}}
+       {2\,\mathrm{TP}_{\theta}+\mathrm{FP}_{\theta}+\mathrm{FN}_{\theta}}.
+\]
+A confidence cutoff is swept on internal validation and used to select the
+checkpoint and operating point. \emph{[Cite the official metric document and
+state the exact threshold grid and tie-breaking rule implemented in the final
+evaluation code.]}
+
+\section{Explain how hyperparameters were optimized}
+The recorded runs use a maximum of 100 epochs, learning rate $10^{-4}$, and
+random seed 42. The full-frame baseline used automatic batch-size selection
+(resolved batch size 7 and gradient accumulation of 3 in the competition-metric
+run); tiled training used batch size 4 with accumulation of 4; the learned
+downsampler used batch size 14 with accumulation of 2; and the 50/50 mixture
+used batch size 15 with accumulation of 2. The stored run configurations list
+Quadro RTX 5000 for the baseline, tiled, and downsampler runs, and Tesla
+V100-SXM2-32GB for the mixture run. \emph{[Confirm the optimizer, scheduler,
+precision, checkpoint-selection callback, and whether the mixture job
+completed or was stopped.]}
+
+Hyperparameter selection to date has been iterative rather than a systematic
+search. Full-frame, tiled, convolutional-downsampling, and 50/50 FishTrack23
+mixture runs have been explored. All model selection and threshold choices
+should use internal validation only. \emph{[Add the total number of runs, the
+variables changed for each run, and the selection rule after the experiment
+log is finalized.]}
+
+\section{Evaluate the model on a clean test set}
+An evaluation of the full-frame RF-DETR Large baseline on the 215-image
+internal validation set reported a competition score of 0.8603 at confidence
+threshold 0.50. This is a preliminary validation result, not a final holdout
+result. The threshold-specific F1 values were 0.9233, 0.9225, 0.9192, 0.9079,
+0.8764, 0.8449, 0.7884, and 0.6995 at IoU thresholds 0.50 through 0.85,
+respectively. \emph{[Confirm checkpoint identity and evaluation-code version;
+update this paragraph if the chosen checkpoint or threshold changes.]}
+
+The official 340-image final holdout has not yet been evaluated. Once
+experimentation and threshold selection are complete, evaluate the selected
+model exactly once on that split and report the metric, dataset, image count,
+confidence cutoff, and uncertainty or limitations. Do not describe internal
+validation results as test-set performance.
+
+\subsection{Ablation experiments}
+Table~\ref{tab:ablations} summarizes the available runs. Scores are from the
+215-image CDC internal validation split, not the final holdout. The baseline
+704 and 896 full-frame scores and the tiled-trained model's full-frame score
+were independently evaluated; other scores are from saved
+competition-validation checkpoint reports. Tile-inference scores include
+coordinate mapping and non-maximum suppression.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Preliminary ablations on the CDC internal validation split. These
+are not final-holdout results.}
+\begin{tabularx}{\linewidth}{@{}lXrrrl@{}}
+\toprule
+Variant & Training data / inference change & Score & Conf. & Epoch & Record \\
+\midrule
+RF-DETR-L, full frame
+  & CDC pool; resolution $704\times704$ & 0.8603 & 0.50 & 4 & Independent \\
+RF-DETR-L, full frame
+  & CDC pool; resolution $896\times896$ & 0.8626 & 0.40 & 2 & Independent \\
+RF-DETR-L, tiled inference
+  & CDC model trained full-frame; tiles $896/224$, NMS IoU $0.50$
+  & 0.7369 & 0.70 & 4 & Evaluated \\
+RF-DETR-L trained on tiles
+  & CDC pool; full-frame inference & 0.7543 & 0.20 & 3 & Independent \\
+RF-DETR-L trained on tiles
+  & CDC pool; tiles $896/224$, NMS IoU $0.50$ & 0.7965 & 0.40 & 3 & Evaluated \\
+Single-layer downsampler
+  & CDC pool; $1408\to704$ & 0.8467 & 0.35 & 8 & Best saved \\
+RF-DETR-L, full frame
+  & 50/50 mix; $704\times704$, run 1 & 0.8462 & 0.50 & 2 & Saved \\
+RF-DETR-L, full frame
+  & 50/50 mix; $704\times704$, matched rerun & 0.8439 & 0.50 & 1 & Saved \\
+RF-DETR-L, full frame
+  & 50/50 mix; $896\times896$ & 0.8572 & 0.40 & 2 & Best saved \\
+Single-layer downsampler
+  & 50/50 mix; $1408\to704$ & 0.8450 & 0.35 & 3 & Best saved \\
+RF-DETR-L trained on tiles
+  & 50/50 mix; full-frame inference & 0.7850 & 0.10 & 0 & Best saved \\
+RF-DETR-L trained on tiles
+  & 50/50 mix; tiles $896/224$, NMS IoU $0.50$ & 0.8399 & 0.30 & 0 & Swept \\
+Two-layer downsampler
+  & CDC pool; $1408\to704$ & 0.8403 & 0.40 & 2 & Best saved \\
+Two-layer downsampler
+  & 50/50 mix; $1408\to704$ & --- & --- & --- & No validation result \\
+\bottomrule
+\end{tabularx}
+\label{tab:ablations}
+\end{table}
+
+The independently evaluated tiled-trained checkpoint with full-frame
+inference scored 0.7543 at confidence 0.20. Its F1 values at IoU thresholds
+0.50 through 0.85 were 0.8232, 0.8173, 0.8056, 0.7938, 0.7685, 0.7290,
+0.6835, and 0.6136. The independently evaluated $896\times896$ full-frame
+model scored 0.8626 at confidence 0.40, with F1 values 0.9241, 0.9170,
+0.9090, 0.8955, 0.8741, 0.8470, 0.8089, and 0.7255. This is 0.0024 above
+the independently evaluated $704\times704$ baseline score of 0.8603.
+
+For the 50/50 tiled-trained model, tiled inference scored 0.8399 at confidence
+0.30 using 896-pixel tiles, 224-pixel overlap, and NMS IoU 0.50. The
+corresponding F1 values at IoU thresholds 0.50 through 0.85 were 0.9141,
+0.9069, 0.8990, 0.8886, 0.8727, 0.8401, 0.7470, and 0.6508. Compared with
+full-frame inference on the same tiled-trained checkpoint (0.7850), tiled
+inference improves the CDC validation score by 0.0549.
+
+The Koa records add 50/50 mixture results for the 704 and 896 full-frame
+models, the single-layer downsampler, and tiled training evaluated on
+full-frames. The metrics shown progress beyond the selected epochs, but the
+paste does not include job exit states, so completion of the 100-epoch jobs
+cannot be confirmed. The two-layer 50/50 run has no competition checkpoint or
+validation metrics in the pasted records. These are preliminary one-seed
+results from runs with different GPU models and batch sizes. The final holdout
+remains unevaluated.
+
+\section{Comment on the risk of distribution shift}
+The supplementary and FishTrack23 images may differ from the competition data
+in camera systems, underwater visibility, fish appearance, image resolution,
+and annotation practices. These differences could improve robustness or
+introduce negative transfer. The effect of the FishTrack23 mixture remains
+unknown until additional training runs are completed and comparisons are
+confirmed on the unchanged CDC internal validation split. Generalization to
+new cameras, locations, species, or environmental conditions is not
+established by the current validation result.
+
+\section*{Information still needed}
+\begin{enumerate}[leftmargin=*]
+  \item Full competition name, task context, and the target population or
+        conditions where the detector will be used.
+  \item Dataset citations and licenses, including the competition data,
+        supplemental data, and FishTrack23; confirm permission to publish
+        results and derived annotations.
+  \item RF-DETR version, pretrained checkpoint identifier, exact code revision,
+        and their publication and redistribution licenses.
+  \item Exact training configuration from the successful baseline run,
+        including GPU model, resolved batch size, optimizer, scheduler,
+        precision, selected epoch, and checkpoint filename.
+  \item Current status and eventual internal-validation results of the 50/50
+        mixture and any other model variants selected for the paper.
+  \item Final holdout results after all choices are frozen.
+  \item Author names, affiliations, target venue or course requirements, and
+        any required page or citation style.
+\end{enumerate}
+
+\end{document}
+
+\end{document}
