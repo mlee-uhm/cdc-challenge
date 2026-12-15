@@ -14,7 +14,14 @@ from rfdetr.training import RFDETRDataModule, RFDETRModelModule, build_trainer
 from rfdetr.training.auto_batch import resolve_auto_batch_config
 from rfdetr.utilities.tensors import NestedTensor
 
-from fishdet.methods.common import dataset_manifest_summary, early_stopping_callbacks, software_versions
+from fishdet.methods.common import (
+    DEFAULT_BATCH_SIZE,
+    DEFAULT_GRAD_ACCUM_STEPS,
+    SHARED_TRAIN_SETTINGS,
+    dataset_manifest_summary,
+    early_stopping_callbacks,
+    software_versions,
+)
 from fishdet.methods.competition_metric_callback import CompetitionMetricCallback
 from fishdet.models.conv_downsampler import ConvDownsampler
 
@@ -50,7 +57,7 @@ class CNNDownsampleModule(RFDETRModelModule):
 
 
 def build_components(dataset: Path, output: Path, *, epochs: int = 100,
-                     batch_size: int | str = "auto", grad_accum_steps: int = 2,
+                     batch_size: int | str = DEFAULT_BATCH_SIZE, grad_accum_steps: int = DEFAULT_GRAD_ACCUM_STEPS,
                      learning_rate: float = 1e-4, seed: int = 42,
                      high_resolution: int = 1408, gradient_checkpointing: bool = False,
                      downsampler: torch.nn.Module | None = None):
@@ -71,13 +78,11 @@ def build_components(dataset: Path, output: Path, *, epochs: int = 100,
         "lr": learning_rate,
         "seed": seed,
         "early_stopping": False,
-        "use_ema": False,
         "eval_base_model": True,
         "best_model_metric": "map",
         "eval_interval": 1,
         "run_test": False,
-        "multi_scale": "off",
-        "augmentation_backend": "cpu",
+        **SHARED_TRAIN_SETTINGS,
     }
     train_config = TrainConfig(**params)
     module = CNNDownsampleModule(model_config, train_config, downsampler=downsampler)
@@ -98,7 +103,7 @@ def build_components(dataset: Path, output: Path, *, epochs: int = 100,
 
 
 def train(dataset: Path, output: Path, *, epochs: int = 100,
-          batch_size: int | str = "auto", grad_accum_steps: int = 2,
+          batch_size: int | str = DEFAULT_BATCH_SIZE, grad_accum_steps: int = DEFAULT_GRAD_ACCUM_STEPS,
           learning_rate: float = 1e-4, seed: int = 42,
           high_resolution: int = 1408, gradient_checkpointing: bool = False,
           early_stopping_patience: int = 0) -> None:
@@ -137,8 +142,8 @@ def main() -> None:
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--epochs", type=int, default=100)
-    parser.add_argument("--batch-size", default="auto")
-    parser.add_argument("--grad-accum-steps", type=int, default=2)
+    parser.add_argument("--batch-size", default=str(DEFAULT_BATCH_SIZE))
+    parser.add_argument("--grad-accum-steps", type=int, default=DEFAULT_GRAD_ACCUM_STEPS)
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--resolution", type=int, default=1408,

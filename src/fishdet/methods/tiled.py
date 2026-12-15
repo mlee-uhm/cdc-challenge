@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from fishdet.methods.common import DEFAULT_BATCH_SIZE, DEFAULT_GRAD_ACCUM_STEPS
 from fishdet.methods.full_image import train as train_full_image
 
 
@@ -14,8 +15,8 @@ def main() -> None:
                         help="Dataset made by fishdet.data.tile_dataset")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--epochs", type=int, default=100)
-    parser.add_argument("--batch-size", default="auto")
-    parser.add_argument("--grad-accum-steps", type=int, default=2)
+    parser.add_argument("--batch-size", default=str(DEFAULT_BATCH_SIZE))
+    parser.add_argument("--grad-accum-steps", type=int, default=DEFAULT_GRAD_ACCUM_STEPS)
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--resolution", type=int, default=896)

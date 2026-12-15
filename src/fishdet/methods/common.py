@@ -10,6 +10,18 @@ from pathlib import Path
 from pytorch_lightning.callbacks import Callback, EarlyStopping
 
 
+# Training settings shared by every ablation so that only the architecture /
+# input pipeline differs between runs. Methods apply these on top of their
+# own TrainConfig parameters.
+SHARED_TRAIN_SETTINGS = {
+    "use_ema": False,           # the CNN-downsampler methods train without EMA
+    "multi_scale": "off",       # fixed input size per method
+    "augmentation_backend": "cpu",
+}
+DEFAULT_BATCH_SIZE = 4          # micro-batch; fixed, not "auto", so it does not vary by GPU
+DEFAULT_GRAD_ACCUM_STEPS = 4    # effective batch 16 for every method
+
+
 def early_stopping_callbacks(patience: int) -> list[Callback]:
     """Early stopping on the competition score; ``patience <= 0`` disables it."""
     if patience <= 0:
