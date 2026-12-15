@@ -75,7 +75,20 @@ sbatch --export=ALL,DATASET_DIR=$HOME/koa_scratch/cdc_fish/bundles/cdc_v2 script
 ```
 
 Defaults: `METHOD=full_image`, 704 px, 100 epochs, seed 42, early stopping off
-(`EARLY_STOPPING_PATIENCE=0`). Other methods: `METHOD=full_image_highres`,
+(`EARLY_STOPPING_PATIENCE=0`), micro-batch 4 with gradient accumulation 4
+(effective batch 16), no EMA, no multi-scale. These shared settings live in
+`src/fishdet/methods/common.py` and apply to every method, so ablations differ
+only in architecture.
+
+To submit the whole ablation set (all five training methods) at once:
+
+```bash
+bash scripts/run_ablations.sh $HOME/koa_scratch/cdc_fish/training_bundle
+```
+
+It needs the tiled bundle next to it (`<bundle>_tiled`, built with
+`fishdet.data.tile_dataset`) and tags outputs `_shp1`. `DRY_RUN=1` prints
+the jobs; `GRES=gpu:<type>:1` puts every job on the same GPU model. Other methods: `METHOD=full_image_highres`,
 `tiled`, `cnn_downsample`, `cnn_downsample_two_layer` (resolution defaults to
 896, 896, 1408, 1408). Output goes to
 `outputs/<method>_<dataset>_r<res>_s<seed>[_<TAG>]`, and the job refuses to

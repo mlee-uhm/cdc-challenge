@@ -10,13 +10,19 @@ import torch
 from rfdetr.training import build_trainer
 
 from fishdet.methods.cnn_downsample import build_components as _build_components
-from fishdet.methods.common import dataset_manifest_summary, early_stopping_callbacks, software_versions
+from fishdet.methods.common import (
+    DEFAULT_BATCH_SIZE,
+    DEFAULT_GRAD_ACCUM_STEPS,
+    dataset_manifest_summary,
+    early_stopping_callbacks,
+    software_versions,
+)
 from fishdet.methods.competition_metric_callback import CompetitionMetricCallback
 from fishdet.models.conv_downsampler import TwoLayerConvDownsampler
 
 
 def build_components(dataset: Path, output: Path, *, epochs: int = 100,
-                     batch_size: int | str = 14, grad_accum_steps: int = 2,
+                     batch_size: int | str = DEFAULT_BATCH_SIZE, grad_accum_steps: int = DEFAULT_GRAD_ACCUM_STEPS,
                      learning_rate: float = 1e-4, seed: int = 42,
                      high_resolution: int = 1408, gradient_checkpointing: bool = False):
     return _build_components(
@@ -29,7 +35,7 @@ def build_components(dataset: Path, output: Path, *, epochs: int = 100,
 
 
 def train(dataset: Path, output: Path, *, epochs: int = 100,
-          batch_size: int | str = 14, grad_accum_steps: int = 2,
+          batch_size: int | str = DEFAULT_BATCH_SIZE, grad_accum_steps: int = DEFAULT_GRAD_ACCUM_STEPS,
           learning_rate: float = 1e-4, seed: int = 42,
           high_resolution: int = 1408, gradient_checkpointing: bool = False,
           early_stopping_patience: int = 0) -> None:
@@ -75,8 +81,8 @@ def main() -> None:
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--epochs", type=int, default=100)
-    parser.add_argument("--batch-size", default="14")
-    parser.add_argument("--grad-accum-steps", type=int, default=2)
+    parser.add_argument("--batch-size", default=str(DEFAULT_BATCH_SIZE))
+    parser.add_argument("--grad-accum-steps", type=int, default=DEFAULT_GRAD_ACCUM_STEPS)
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--resolution", type=int, default=1408)

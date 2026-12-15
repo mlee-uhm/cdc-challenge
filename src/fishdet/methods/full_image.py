@@ -12,12 +12,19 @@ from rfdetr.config import RFDETRLargeConfig, TrainConfig
 from rfdetr.training import RFDETRDataModule, RFDETRModelModule, build_trainer
 from rfdetr.training.auto_batch import resolve_auto_batch_config
 
-from fishdet.methods.common import dataset_manifest_summary, early_stopping_callbacks, software_versions
+from fishdet.methods.common import (
+    DEFAULT_BATCH_SIZE,
+    DEFAULT_GRAD_ACCUM_STEPS,
+    SHARED_TRAIN_SETTINGS,
+    dataset_manifest_summary,
+    early_stopping_callbacks,
+    software_versions,
+)
 from fishdet.methods.competition_metric_callback import CompetitionMetricCallback
 
 
 def train(dataset: Path, output: Path, *, epochs: int = 100,
-          batch_size: int | str = "auto", grad_accum_steps: int = 2,
+          batch_size: int | str = DEFAULT_BATCH_SIZE, grad_accum_steps: int = DEFAULT_GRAD_ACCUM_STEPS,
           learning_rate: float = 1e-4, seed: int = 42,
           gradient_checkpointing: bool = False, resolution: int = 704,
           method_name: str = "full_image",
@@ -38,6 +45,7 @@ def train(dataset: Path, output: Path, *, epochs: int = 100,
         "best_model_metric": "map",
         "eval_interval": 1,
         "run_test": False,
+        **SHARED_TRAIN_SETTINGS,
     }
     model_config = RFDETRLargeConfig(
         num_classes=1,
@@ -82,8 +90,8 @@ def main() -> None:
                         help="Prepared dataset containing train/ and valid/ COCO splits")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--epochs", type=int, default=100)
-    parser.add_argument("--batch-size", default="auto")
-    parser.add_argument("--grad-accum-steps", type=int, default=2)
+    parser.add_argument("--batch-size", default=str(DEFAULT_BATCH_SIZE))
+    parser.add_argument("--grad-accum-steps", type=int, default=DEFAULT_GRAD_ACCUM_STEPS)
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--gradient-checkpointing", action="store_true")

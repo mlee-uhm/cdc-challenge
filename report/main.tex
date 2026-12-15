@@ -131,16 +131,14 @@ state the exact threshold grid and tie-breaking rule implemented in the final
 evaluation code.]}
 
 \section{Explain how hyperparameters were optimized}
-The recorded runs use a maximum of 100 epochs, learning rate $10^{-4}$, and
-random seed 42. The full-frame baseline used automatic batch-size selection
-(resolved batch size 7 and gradient accumulation of 3 in the competition-metric
-run); tiled training used batch size 4 with accumulation of 4; the learned
-downsampler used batch size 14 with accumulation of 2; and the 50/50 mixture
-used batch size 15 with accumulation of 2. The stored run configurations list
-Quadro RTX 5000 for the baseline, tiled, and downsampler runs, and Tesla
-V100-SXM2-32GB for the mixture run. \emph{[Confirm the optimizer, scheduler,
-precision, checkpoint-selection callback, and whether the mixture job
-completed or was stopped.]}
+All ablation runs use one shared training configuration, so that only the
+architecture or input pipeline differs between variants: the official-data
+bundle, a maximum of 100 epochs with no early stopping, learning rate
+$10^{-4}$, micro-batch size 4 with gradient accumulation of 4 (effective batch
+16), no EMA, no multi-scale resizing, and random seed 42. The checkpoint and
+confidence threshold are selected each epoch by the competition score on
+internal validation. \emph{[Record the GPU model of each run; request the same
+GPU type for all runs where possible.]}
 
 Hyperparameter selection to date has been iterative rather than a systematic
 search. Full-frame, tiled, convolutional-downsampling, and 50/50 FishTrack23
@@ -150,13 +148,8 @@ variables changed for each run, and the selection rule after the experiment
 log is finalized.]}
 
 \section{Evaluate the model on a clean test set}
-An evaluation of the full-frame RF-DETR Large baseline on the 215-image
-internal validation set reported a competition score of 0.8603 at confidence
-threshold 0.50. This is a preliminary validation result, not a final holdout
-result. The threshold-specific F1 values were 0.9233, 0.9225, 0.9192, 0.9079,
-0.8764, 0.8449, 0.7884, and 0.6995 at IoU thresholds 0.50 through 0.85,
-respectively. \emph{[Confirm checkpoint identity and evaluation-code version;
-update this paragraph if the chosen checkpoint or threshold changes.]}
+\emph{[Report the selected model's internal-validation score here after the
+shared-hyperparameter ablations finish.]}
 
 The official 340-image final holdout has not yet been evaluated. After the
 candidate model list is fixed, evaluate each listed checkpoint once using its
@@ -166,110 +159,36 @@ into another validation set. Report these scores separately from internal
 validation results.
 
 \subsection{Ablation experiments}
-Table~\ref{tab:ablations} summarizes the available runs. Scores are from the
-215-image CDC internal validation split, not the final holdout. The baseline
-704 and 896 full-frame scores and the tiled-trained model's full-frame score
-were independently evaluated; other scores are from saved
-competition-validation checkpoint reports. Tile-inference scores include
-coordinate mapping and non-maximum suppression.
+Table~\ref{tab:ablations} will summarize the ablations. All variants are
+trained on the official CDC data with the shared configuration described
+above; only the architecture or input pipeline changes. Scores are from the
+215-image CDC internal validation split, not the final holdout. Tile-inference
+scores include coordinate mapping and non-maximum suppression.
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Preliminary ablations on the CDC internal validation split. These
-are not final-holdout results.}
+\caption{Ablations on the CDC internal validation split with shared training
+hyperparameters. These are not final-holdout results.}
 \begin{tabularx}{\linewidth}{@{}lXrrrl@{}}
 \toprule
-Variant & Training data / inference change & Score & Conf. & Epoch & Record \\
+Variant & Input / inference & Score & Conf. & Epoch & Record \\
 \midrule
-RF-DETR-L, full frame
-  & CDC pool; resolution $704\times704$ & 0.8603 & 0.50 & 4 & Independent \\
-RF-DETR-L, full frame
-  & CDC pool; resolution $896\times896$ & 0.8626 & 0.40 & 2 & Independent \\
-RF-DETR-L, tiled inference
-  & CDC model trained full-frame; tiles $896/224$, NMS IoU $0.50$
-  & 0.7369 & 0.70 & 4 & Evaluated \\
-RF-DETR-L trained on tiles
-  & CDC pool; full-frame inference & 0.7543 & 0.20 & 3 & Independent \\
-RF-DETR-L trained on tiles
-  & CDC pool; tiles $896/224$, NMS IoU $0.50$ & 0.7965 & 0.40 & 3 & Evaluated \\
-Single-layer downsampler
-  & CDC pool; $1408\to704$ & 0.8467 & 0.35 & 8 & Best saved \\
-RF-DETR-L, full frame
-  & 50/50 mix; $704\times704$, run 1 & 0.8462 & 0.50 & 2 & Saved \\
-RF-DETR-L, full frame
-  & 50/50 mix; $704\times704$, matched rerun & 0.8439 & 0.50 & 1 & Saved \\
-RF-DETR-L, full frame
-  & 50/50 mix; $896\times896$ & 0.8572 & 0.40 & 2 & Best saved \\
-Single-layer downsampler
-  & 50/50 mix; $1408\to704$ & 0.8450 & 0.35 & 3 & Best saved \\
-RF-DETR-L trained on tiles
-  & 50/50 mix; full-frame inference & 0.7850 & 0.10 & 0 & Best saved \\
-RF-DETR-L trained on tiles
-  & 50/50 mix; tiles $896/224$, NMS IoU $0.50$ & 0.8399 & 0.30 & 0 & Swept \\
-Two-layer downsampler
-  & CDC pool; $1408\to704$ & 0.8403 & 0.40 & 2 & Best saved \\
-Two-layer downsampler
-  & 50/50 mix; $1408\to704$, rerun 1 & 0.8536 & 0.45 & 6 & Best saved \\
-RF-DETR-L, full frame
-  & 33/33/33 mix; $704\times704$ & 0.8384 & 0.50 & 0 & Best saved \\
+RF-DETR-L, full frame & $704\times704$ & --- & --- & --- & --- \\
+RF-DETR-L, full frame & $896\times896$ & --- & --- & --- & --- \\
+RF-DETR-L, tiled inference & $704$ full-frame model; tiles $896/224$, NMS IoU $0.50$ & --- & --- & --- & --- \\
+RF-DETR-L trained on tiles & full-frame inference & --- & --- & --- & --- \\
+RF-DETR-L trained on tiles & tiles $896/224$, NMS IoU $0.50$ & --- & --- & --- & --- \\
+Single-layer downsampler & $1408\to704$ & --- & --- & --- & --- \\
+Two-layer downsampler & $1408\to704$ & --- & --- & --- & --- \\
 \bottomrule
 \end{tabularx}
 \label{tab:ablations}
 \end{table}
 
-The independently evaluated tiled-trained checkpoint with full-frame
-inference scored 0.7543 at confidence 0.20. Its F1 values at IoU thresholds
-0.50 through 0.85 were 0.8232, 0.8173, 0.8056, 0.7938, 0.7685, 0.7290,
-0.6835, and 0.6136. The independently evaluated $896\times896$ full-frame
-model scored 0.8626 at confidence 0.40, with F1 values 0.9241, 0.9170,
-0.9090, 0.8955, 0.8741, 0.8470, 0.8089, and 0.7255. This is 0.0024 above
-the independently evaluated $704\times704$ baseline score of 0.8603.
-
-For the 50/50 tiled-trained model, tiled inference scored 0.8399 at confidence
-0.30 using 896-pixel tiles, 224-pixel overlap, and NMS IoU 0.50. The
-corresponding F1 values at IoU thresholds 0.50 through 0.85 were 0.9141,
-0.9069, 0.8990, 0.8886, 0.8727, 0.8401, 0.7470, and 0.6508. Compared with
-full-frame inference on the same tiled-trained checkpoint (0.7850), tiled
-inference improves the CDC validation score by 0.0549.
-
-The two-layer downsampler trained on the 50/50 CDC--FishTrack23 mixture scored
-0.8536 at confidence 0.45 (best epoch 6). Its F1 values at IoU thresholds
-0.50 through 0.85 were 0.9175, 0.9111, 0.9078, 0.8909, 0.8716, 0.8386,
-0.7839, and 0.7074. This is 0.0133 above the earlier CDC-pool two-layer
-result (0.8403), though the comparison is preliminary and based on one run per
-training set.
-
-The full-frame $704\times704$ model trained on the 33/33/33 CDC--FishTrack23--
-MFT25 mixture scored 0.8384 at confidence 0.50 (best epoch 0). Its F1 values
-at IoU thresholds 0.50 through 0.85 were 0.9090, 0.9041, 0.8967, 0.8860,
-0.8646, 0.8242, 0.7583, and 0.6645. This is 0.0218 below the CDC-pool
-$704\times704$ baseline. Since the best epoch is 0 and the job status was not
-provided, confirm that training completed before interpreting this as a
-dataset-mixture result.
-
-In the current one-seed comparison, the 50/50 mixture scores below its CDC-only
-counterpart for the matched full-frame 704 runs (0.8439 versus 0.8603), the
-896 full-frame runs (0.8572 versus 0.8626), and the single-layer downsampler
-(0.8450 versus 0.8467). For tile-trained RF-DETR-L, the mixture scores higher
-both with full-frame inference (0.7850 versus 0.7543) and with tiled inference
-(0.8399 versus 0.7965). The two-layer downsampler also scores higher on the
-50/50 mix than its CDC-pool run (0.8536 versus 0.8403). The full-frame tiled-model values come from different
-evaluation outputs, so that comparison should be verified using the same
-evaluation procedure before drawing a firm conclusion. Overall, these results
-do not show a consistent benefit from adding FishTrack23; the apparent effect
-depends on model and inference method.
-
-These are preliminary one-seed results from runs with different GPU models and
-batch sizes. The pasted records do not include job exit states, so completion
-of the 100-epoch jobs cannot be confirmed. The final holdout remains
-unevaluated.
-
 Table~\ref{tab:final-holdout} is reserved for the final comparison. The
 confidence values are thresholds selected on internal validation and must be
-fixed before these evaluations. The three-source full-frame run remains
-pending its internal-validation result, so its holdout confidence threshold
-cannot yet be set.
+fixed before these evaluations.
 
 \begin{table}[ht]
 \centering
@@ -279,23 +198,15 @@ from internal validation before evaluation. These cells are intentionally
 blank until the final evaluations are run.}
 \begin{tabularx}{\linewidth}{@{}lXrr@{}}
 \toprule
-Variant & Training data / inference & Fixed conf. & Score \\
+Variant & Input / inference & Fixed conf. & Score \\
 \midrule
-RF-DETR-L, full frame & CDC pool; $704\times704$ & 0.50 & --- \\
-RF-DETR-L, full frame & CDC pool; $896\times896$ & 0.40 & --- \\
-RF-DETR-L, tiled inference & CDC full-frame model; tiles $896/224$, NMS $0.50$ & 0.70 & --- \\
-RF-DETR-L trained on tiles & CDC pool; full-frame inference & 0.20 & --- \\
-RF-DETR-L trained on tiles & CDC pool; tiles $896/224$, NMS $0.50$ & 0.40 & --- \\
-Single-layer downsampler & CDC pool; $1408\to704$ & 0.35 & --- \\
-RF-DETR-L, full frame & 50/50 mix; $704\times704$, run 1 & 0.50 & --- \\
-RF-DETR-L, full frame & 50/50 mix; $704\times704$, rerun & 0.50 & --- \\
-RF-DETR-L, full frame & 50/50 mix; $896\times896$ & 0.40 & --- \\
-Single-layer downsampler & 50/50 mix; $1408\to704$ & 0.35 & --- \\
-RF-DETR-L trained on tiles & 50/50 mix; full-frame inference & 0.10 & --- \\
-RF-DETR-L trained on tiles & 50/50 mix; tiles $896/224$, NMS $0.50$ & 0.30 & --- \\
-Two-layer downsampler & CDC pool; $1408\to704$ & 0.40 & --- \\
-Two-layer downsampler & 50/50 mix; $1408\to704$ & 0.45 & --- \\
-RF-DETR-L, full frame & 33/33/33 mix; $704\times704$ & 0.50 & --- \\
+RF-DETR-L, full frame & $704\times704$ & --- & --- \\
+RF-DETR-L, full frame & $896\times896$ & --- & --- \\
+RF-DETR-L, tiled inference & $704$ full-frame model; tiles $896/224$, NMS $0.50$ & --- & --- \\
+RF-DETR-L trained on tiles & full-frame inference & --- & --- \\
+RF-DETR-L trained on tiles & tiles $896/224$, NMS $0.50$ & --- & --- \\
+Single-layer downsampler & $1408\to704$ & --- & --- \\
+Two-layer downsampler & $1408\to704$ & --- & --- \\
 \bottomrule
 \end{tabularx}
 \label{tab:final-holdout}
