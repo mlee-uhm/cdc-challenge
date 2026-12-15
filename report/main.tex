@@ -18,8 +18,7 @@
 \textbf{Draft in progress.} This project develops a single-class fish detector to be a part of the pipeline
 for the CDC 2026 Student Challenge - Modeling Life Underwater: A Fish Detection, Tracking, and Prediction Challenge. The current baseline uses RF-DETR
 Large on full-frame images. The training data combine the competition training
-split and its public detection/tracking supplement; a separate experiment adds
-a sequence-balanced sample of FishTrack23. The held-out official competition
+split and its public detection/tracking supplement. The held-out official competition
 split has not yet been evaluated. Report the final data counts, selected model,
 and competition score here after experiments are complete.
 \end{abstract}
@@ -72,16 +71,6 @@ official final holdout consists of the competition's 340-image
 \texttt{validate} split. \emph{[Confirm that these counts match the exact
 bundle used for every reported experiment. Add dataset citations, license
 terms, and the competition split description.]}
-
-For an auxiliary-data experiment, a separate bundle adds 2,493 FishTrack23
-training images to the 2,493 CDC training images. FishTrack23 images are sampled
-without replacement, round-robin across sequences, with seed 42. This gives a
-50/50 mixture by image count; it does not use FishTrack23's validation or test
-partitions. The CDC internal validation and official final holdout are copied
-unchanged from the baseline bundle. Koa records show validation through epoch
-14, with the best recorded
-competition checkpoint at epoch 2. \emph{[Confirm whether this run was stopped
-before its 100-epoch limit and whether it should be rerun to completion.]}
 
 \section{Introduce the model}
 The primary baseline is RF-DETR Large, initialized from the model's
@@ -141,8 +130,7 @@ internal validation. \emph{[Record the GPU model of each run; request the same
 GPU type for all runs where possible.]}
 
 Hyperparameter selection to date has been iterative rather than a systematic
-search. Full-frame, tiled, convolutional-downsampling, and 50/50 FishTrack23
-mixture runs have been explored. All model selection and threshold choices
+search. Full-frame, tiled, and convolutional-downsampling runs have been explored. All model selection and threshold choices
 should use internal validation only. \emph{[Add the total number of runs, the
 variables changed for each run, and the selection rule after the experiment
 log is finalized.]}
@@ -213,13 +201,10 @@ Two-layer downsampler & $1408\to704$ & --- & --- \\
 \end{table}
 
 \section{Comment on the risk of distribution shift}
-The supplementary and FishTrack23 images may differ from the competition data
-in camera systems, underwater visibility, fish appearance, image resolution,
-and annotation practices. These differences could improve robustness or
-introduce negative transfer. Current validation results suggest the effect of
-the FishTrack23 mixture varies by model and inference method. Controlled runs
-with matched training settings and additional random seeds are needed to
-estimate the effect more reliably. Generalization to new cameras, locations,
+The supplementary images may differ from the competition data in camera
+systems, underwater visibility, fish appearance, image resolution, and
+annotation practices. These differences could improve robustness or
+introduce negative transfer. Generalization to new cameras, locations,
 species, or environmental conditions is not established by the current
 validation result.
 
@@ -228,15 +213,15 @@ validation result.
   \item Full competition name, task context, and the target population or
         conditions where the detector will be used.
   \item Dataset citations and licenses, including the competition data,
-        supplemental data, and FishTrack23; confirm permission to publish
+        and supplemental data; confirm permission to publish
         results and derived annotations.
   \item RF-DETR version, pretrained checkpoint identifier, exact code revision,
         and their publication and redistribution licenses.
   \item Exact training configuration from the successful baseline run,
         including GPU model, resolved batch size, optimizer, scheduler,
         precision, selected epoch, and checkpoint filename.
-  \item Current status and eventual internal-validation results of the 50/50
-        mixture and any other model variants selected for the paper.
+  \item Internal-validation results of the model variants selected for the
+        paper.
   \item Final holdout scores for the prespecified candidate models, using
         thresholds frozen from internal validation and no holdout-based tuning.
   \item Author names, affiliations, target venue or course requirements, and
