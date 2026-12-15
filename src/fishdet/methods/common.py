@@ -17,6 +17,10 @@ SHARED_TRAIN_SETTINGS = {
     "use_ema": False,           # the CNN-downsampler methods train without EMA
     "multi_scale": "off",       # fixed input size per method
     "augmentation_backend": "cpu",
+    # rfdetr's default "auto" picks bf16 on Ampere+ GPUs and fp16 on older ones,
+    # so precision silently varied with the GPU a job landed on. fp16 works on
+    # every Koa GPU and matches what the pre-Ampere runs already used.
+    "amp_dtype": "fp16",
 }
 DEFAULT_BATCH_SIZE = 4          # micro-batch; fixed, not "auto", so it does not vary by GPU
 DEFAULT_GRAD_ACCUM_STEPS = 4    # effective batch 16 for every method

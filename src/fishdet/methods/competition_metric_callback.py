@@ -46,7 +46,11 @@ class CompetitionMetricCallback(Callback):
     @staticmethod
     def _cpu(value) -> np.ndarray:
         if isinstance(value, torch.Tensor):
-            value = value.detach().cpu().numpy()
+            value = value.detach()
+            if value.is_floating_point():
+                # NumPy has no bfloat16; mixed-precision outputs may be bf16/fp16.
+                value = value.float()
+            value = value.cpu().numpy()
         return np.asarray(value)
 
     def on_validation_batch_end(
