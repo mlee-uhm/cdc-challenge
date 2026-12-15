@@ -12,16 +12,13 @@
 \date{\today}
 
 \begin{document}
-
-\begin{document}
 \maketitle
 
 \begin{abstract}
 \textbf{Draft in progress.} This project develops a single-class fish detector to be a part of the pipeline
 for the CDC 2026 Student Challenge - Modeling Life Underwater: A Fish Detection, Tracking, and Prediction Challenge. The current baseline uses RF-DETR
 Large on full-frame images. The training data combine the competition training
-split and its public detection/tracking supplement; a separate experiment adds
-a sequence-balanced sample of FishTrack23. The held-out official competition
+split and its public detection/tracking supplement. The held-out official competition
 split has not yet been evaluated. Report the final data counts, selected model,
 and competition score here after experiments are complete.
 \end{abstract}
@@ -75,16 +72,6 @@ official final holdout consists of the competition's 340-image
 bundle used for every reported experiment. Add dataset citations, license
 terms, and the competition split description.]}
 
-For an auxiliary-data experiment, a separate bundle adds 2,493 FishTrack23
-training images to the 2,493 CDC training images. FishTrack23 images are sampled
-without replacement, round-robin across sequences, with seed 42. This gives a
-50/50 mixture by image count; it does not use FishTrack23's validation or test
-partitions. The CDC internal validation and official final holdout are copied
-unchanged from the baseline bundle. Koa records show validation through epoch
-14, with the best recorded
-competition checkpoint at epoch 2. \emph{[Confirm whether this run was stopped
-before its 100-epoch limit and whether it should be rerun to completion.]}
-
 \section{Introduce the model}
 The primary baseline is RF-DETR Large, initialized from the model's
 COCO-pretrained checkpoint and configured for one fish class. The pretrained
@@ -137,16 +124,13 @@ The recorded runs use a maximum of 100 epochs, learning rate $10^{-4}$, and
 random seed 42. The full-frame baseline used automatic batch-size selection
 (resolved batch size 7 and gradient accumulation of 3 in the competition-metric
 run); tiled training used batch size 4 with accumulation of 4; the learned
-downsampler used batch size 14 with accumulation of 2; and the 50/50 mixture
-used batch size 15 with accumulation of 2. The stored run configurations list
-Quadro RTX 5000 for the baseline, tiled, and downsampler runs, and Tesla
-V100-SXM2-32GB for the mixture run. \emph{[Confirm the optimizer, scheduler,
-precision, checkpoint-selection callback, and whether the mixture job
-completed or was stopped.]}
+downsampler used batch size 14 with accumulation of 2. The stored run
+configurations list Quadro RTX 5000 for the baseline, tiled, and downsampler
+runs. \emph{[Confirm the optimizer, scheduler, precision, and
+checkpoint-selection callback.]}
 
 Hyperparameter selection to date has been iterative rather than a systematic
-search. Full-frame, tiled, convolutional-downsampling, and 50/50 FishTrack23
-mixture runs have been explored. All model selection and threshold choices
+search. Full-frame, tiled, and convolutional-downsampling runs have been explored. All model selection and threshold choices
 should use internal validation only. \emph{[Add the total number of runs, the
 variables changed for each run, and the selection rule after the experiment
 log is finalized.]}
@@ -196,22 +180,8 @@ RF-DETR-L trained on tiles
   & CDC pool; tiles $896/224$, NMS IoU $0.50$ & 0.7965 & 0.40 & 3 & Evaluated \\
 Single-layer downsampler
   & CDC pool; $1408\to704$ & 0.8467 & 0.35 & 8 & Best saved \\
-RF-DETR-L, full frame
-  & 50/50 mix; $704\times704$, run 1 & 0.8462 & 0.50 & 2 & Saved \\
-RF-DETR-L, full frame
-  & 50/50 mix; $704\times704$, matched rerun & 0.8439 & 0.50 & 1 & Saved \\
-RF-DETR-L, full frame
-  & 50/50 mix; $896\times896$ & 0.8572 & 0.40 & 2 & Best saved \\
-Single-layer downsampler
-  & 50/50 mix; $1408\to704$ & 0.8450 & 0.35 & 3 & Best saved \\
-RF-DETR-L trained on tiles
-  & 50/50 mix; full-frame inference & 0.7850 & 0.10 & 0 & Best saved \\
-RF-DETR-L trained on tiles
-  & 50/50 mix; tiles $896/224$, NMS IoU $0.50$ & 0.8399 & 0.30 & 0 & Swept \\
 Two-layer downsampler
   & CDC pool; $1408\to704$ & 0.8403 & 0.40 & 2 & Best saved \\
-Two-layer downsampler
-  & 50/50 mix; $1408\to704$ & --- & --- & --- & No validation result \\
 \bottomrule
 \end{tabularx}
 \label{tab:ablations}
@@ -225,29 +195,14 @@ model scored 0.8626 at confidence 0.40, with F1 values 0.9241, 0.9170,
 0.9090, 0.8955, 0.8741, 0.8470, 0.8089, and 0.7255. This is 0.0024 above
 the independently evaluated $704\times704$ baseline score of 0.8603.
 
-For the 50/50 tiled-trained model, tiled inference scored 0.8399 at confidence
-0.30 using 896-pixel tiles, 224-pixel overlap, and NMS IoU 0.50. The
-corresponding F1 values at IoU thresholds 0.50 through 0.85 were 0.9141,
-0.9069, 0.8990, 0.8886, 0.8727, 0.8401, 0.7470, and 0.6508. Compared with
-full-frame inference on the same tiled-trained checkpoint (0.7850), tiled
-inference improves the CDC validation score by 0.0549.
-
-The Koa records add 50/50 mixture results for the 704 and 896 full-frame
-models, the single-layer downsampler, and tiled training evaluated on
-full-frames. The metrics shown progress beyond the selected epochs, but the
-paste does not include job exit states, so completion of the 100-epoch jobs
-cannot be confirmed. The two-layer 50/50 run has no competition checkpoint or
-validation metrics in the pasted records. These are preliminary one-seed
-results from runs with different GPU models and batch sizes. The final holdout
-remains unevaluated.
+These are preliminary one-seed results from runs with different GPU models and
+batch sizes. The final holdout remains unevaluated.
 
 \section{Comment on the risk of distribution shift}
-The supplementary and FishTrack23 images may differ from the competition data
-in camera systems, underwater visibility, fish appearance, image resolution,
-and annotation practices. These differences could improve robustness or
-introduce negative transfer. The effect of the FishTrack23 mixture remains
-unknown until additional training runs are completed and comparisons are
-confirmed on the unchanged CDC internal validation split. Generalization to
+The supplementary images may differ from the competition data in camera
+systems, underwater visibility, fish appearance, image resolution, and
+annotation practices. These differences could improve robustness or
+introduce negative transfer. Generalization to
 new cameras, locations, species, or environmental conditions is not
 established by the current validation result.
 
@@ -256,20 +211,18 @@ established by the current validation result.
   \item Full competition name, task context, and the target population or
         conditions where the detector will be used.
   \item Dataset citations and licenses, including the competition data,
-        supplemental data, and FishTrack23; confirm permission to publish
+        and supplemental data; confirm permission to publish
         results and derived annotations.
   \item RF-DETR version, pretrained checkpoint identifier, exact code revision,
         and their publication and redistribution licenses.
   \item Exact training configuration from the successful baseline run,
         including GPU model, resolved batch size, optimizer, scheduler,
         precision, selected epoch, and checkpoint filename.
-  \item Current status and eventual internal-validation results of the 50/50
-        mixture and any other model variants selected for the paper.
+  \item Internal-validation results of the model variants selected for the
+        paper.
   \item Final holdout results after all choices are frozen.
   \item Author names, affiliations, target venue or course requirements, and
         any required page or citation style.
 \end{enumerate}
-
-\end{document}
 
 \end{document}
