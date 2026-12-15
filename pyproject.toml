@@ -11,10 +11,9 @@ dependencies = [
   "numpy>=1.24",
   "Pillow>=10.0",
   "scipy>=1.10",
-  # Code uses rfdetr.training internals and loads Lightning .ckpt files with
-  # RFDETR.from_checkpoint, which needs >= 1.12. Tighten to the exact version on
-  # Koa (`pip show rfdetr`) so a fresh install reproduces earlier runs.
-  "rfdetr[train]>=1.12,<1.14",
+  # Pinned to the version installed on Koa (Dec 2026). The code uses
+  # rfdetr.training internals, so bump deliberately and re-test.
+  "rfdetr[train]==1.13.2",
 ]
 
 [tool.setuptools.packages.find]
