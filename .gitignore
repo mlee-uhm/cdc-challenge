@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+outputs/
+data/processed/
+/training_bundle/
+/training_bundle_50_50/
+/training_bundle_33_33_33/
+*.ckpt
+*.pth
+*.pt
+*.onnx
+.DS_Store
+/bundles/
