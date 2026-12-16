@@ -124,7 +124,13 @@ All ablation runs use one shared training configuration, so that only the
 architecture or input pipeline differs between variants: the official-data
 bundle, a maximum of 100 epochs with no early stopping, learning rate
 $10^{-4}$, micro-batch size 4 with gradient accumulation of 4 (effective batch
-16), no EMA, no multi-scale resizing, and random seed 42. The checkpoint and
+16), fp16 mixed precision, no EMA, no multi-scale resizing, and random seed
+42. The tiled variant trains on overlapping $896\times896$ crops, which gives
+about ten times as many training images (25,712 tiles from 2,493 frames), so
+it is trained for the same number of optimizer steps rather than the same
+number of epochs: $100 \times 2{,}493 / 25{,}712 \approx 10$ epochs. The
+learning-rate schedule has no warmup and its step decay falls at the end of
+training in both cases, so matching steps leaves the schedule unchanged. The checkpoint and
 confidence threshold are selected each epoch by the competition score on
 internal validation. \emph{[Record the GPU model of each run; request the same
 GPU type for all runs where possible.]}
