@@ -14,8 +14,13 @@
 #   sbatch --export=ALL,RUN_DIR=$HOME/koa_scratch/cdc_fish/outputs/full_image_cdc_v2_r704_s42,DATASET_DIR=$HOME/koa_scratch/cdc_fish/bundles/cdc_v2 scripts/evaluate_holdout.slurm
 #
 # Choose the model on internal validation first. Holdout scores must not feed back into
-# model or threshold choices. For the CNN-downsampler and tiled methods use their own
-# evaluators (see README); this script covers full_image and full_image_highres runs.
+# model or threshold choices.
+#
+# METHOD picks the inference path and defaults from the run folder name:
+#   full_image, full_image_highres, tiled  -> full-frame RF-DETR inference (fishdet.cli.evaluate).
+#       A tiled run was validated on full frames, so it is scored the same way here; point
+#       DATASET_DIR at the original (untiled) bundle, which holds final_holdout/.
+#   cnn_downsample, cnn_downsample_two_layer -> 1408 input through the learned downsampler.
 
 set -euo pipefail
 
@@ -46,9 +51,38 @@ CONFIDENCE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["co
 echo "Checkpoint: ${CHECKPOINT}"
 echo "Confidence threshold from internal validation: ${CONFIDENCE}"
 
-python -m fishdet.cli.evaluate \
-  --checkpoint "${CHECKPOINT}" \
-  --images "${DATASET_DIR}/final_holdout" \
-  --annotations "${DATASET_DIR}/final_holdout/_annotations.coco.json" \
-  --confidence-threshold "${CONFIDENCE}" \
-  --output "${RESULT}"
+RUN_BASENAME="$(basename "${RUN_DIR}")"
+if [[ -z "${METHOD:-}" ]]; then
+  case "${RUN_BASENAME}" in
+    cnn_downsample_two_layer_*) METHOD=cnn_downsample_two_layer ;;
+    cnn_downsample_*) METHOD=cnn_downsample ;;
+    full_image_highres_*) METHOD=full_image_highres ;;
+    full_image_*) METHOD=full_image ;;
+    tiled_*) METHOD=tiled ;;
+    *) echo "ERROR: cannot tell the method from ${RUN_BASENAME}; set METHOD" >&2; exit 2 ;;
+  esac
+fi
+echo "Method: ${METHOD}"
+
+case "${METHOD}" in
+  full_image|full_image_highres|tiled)
+    python -m fishdet.cli.evaluate \
+      --checkpoint "${CHECKPOINT}" \
+      --images "${DATASET_DIR}/final_holdout" \
+      --annotations "${DATASET_DIR}/final_holdout/_annotations.coco.json" \
+      --confidence-threshold "${CONFIDENCE}" \
+      --output "${RESULT}"
+    cat "${RESULT}"
+    ;;
+  cnn_downsample|cnn_downsample_two_layer)
+    python -m "fishdet.cli.evaluate_${METHOD}" \
+      --checkpoint "${CHECKPOINT}" \
+      --dataset "${DATASET_DIR}" \
+      --split final_holdout \
+      --confidence-threshold "${CONFIDENCE}" \
+      --output "${RESULT}"
+    cat "${RESULT}"
+    ;;
+  *)
+    echo "ERROR: unknown METHOD ${METHOD}" >&2; exit 2 ;;
+esac
