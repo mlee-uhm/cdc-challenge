@@ -168,13 +168,13 @@ hyperparameters. These are not final-holdout results.}
 \toprule
 Variant & Input / inference & Score & Conf. & Epoch & Record \\
 \midrule
-RF-DETR-L, full frame & $704\times704$ & --- & --- & --- & --- \\
-RF-DETR-L, full frame & $896\times896$ & --- & --- & --- & --- \\
+RF-DETR-L, full frame & $704\times704$ & \multicolumn{3}{c}{pending rerun} & --- \\
+RF-DETR-L, full frame & $896\times896$ & 0.851 & 0.40 & 2 & --- \\
 RF-DETR-L, tiled inference & $704$ full-frame model; tiles $896/224$, NMS IoU $0.50$ & --- & --- & --- & --- \\
-RF-DETR-L trained on tiles & full-frame inference & --- & --- & --- & --- \\
+RF-DETR-L trained on tiles & full-frame inference & 0.741 & 0.15 & 1 & --- \\
 RF-DETR-L trained on tiles & tiles $896/224$, NMS IoU $0.50$ & --- & --- & --- & --- \\
-Single-layer downsampler & $1408\to704$ & --- & --- & --- & --- \\
-Two-layer downsampler & $1408\to704$ & --- & --- & --- & --- \\
+Single-layer downsampler & $1408\to704$ & 0.846 & 0.40 & 2 & --- \\
+Two-layer downsampler & $1408\to704$ & 0.859 & 0.60 & 46 & --- \\
 \bottomrule
 \end{tabularx}
 \label{tab:ablations}
@@ -195,7 +195,7 @@ blank until the final evaluations are run.}
 Variant & Input / inference & Fixed conf. & Score \\
 \midrule
 RF-DETR-L, full frame & $704\times704$ & --- & --- \\
-RF-DETR-L, full frame & $896\times896$ & --- & --- \\
+RF-DETR-L, full frame & $896\times896$ & 0.40 & 0.894 \\
 RF-DETR-L, tiled inference & $704$ full-frame model; tiles $896/224$, NMS $0.50$ & --- & --- \\
 RF-DETR-L trained on tiles & full-frame inference & --- & --- \\
 RF-DETR-L trained on tiles & tiles $896/224$, NMS $0.50$ & --- & --- \\
