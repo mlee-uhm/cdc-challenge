@@ -197,10 +197,10 @@ Variant & Input / inference & Fixed conf. & Score \\
 RF-DETR-L, full frame & $704\times704$ & 0.25 & 0.8840 \\
 RF-DETR-L, full frame & $896\times896$ & 0.40 & 0.8940 \\
 RF-DETR-L, tiled inference & $704$ full-frame model; tiles $896/224$, NMS $0.50$ & --- & --- \\
-RF-DETR-L trained on tiles & full-frame inference & --- & --- \\
+RF-DETR-L trained on tiles & full-frame inference & 0.15 & 0.8032 \\
 RF-DETR-L trained on tiles & tiles $896/224$, NMS $0.50$ & --- & --- \\
-Single-layer downsampler & $1408\to704$ & --- & --- \\
-Two-layer downsampler & $1408\to704$ & --- & --- \\
+Single-layer downsampler & $1408\to704$ & 0.40 & 0.8733 \\
+Two-layer downsampler & $1408\to704$ & 0.60 & 0.8945 \\
 \bottomrule
 \end{tabularx}
 \label{tab:final-holdout}
