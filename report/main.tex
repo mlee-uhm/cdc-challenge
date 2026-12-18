@@ -132,9 +132,9 @@ number of epochs: $100 \times 2{,}493 / 25{,}712 \approx 10$ epochs. The
 learning-rate schedule has no warmup and its step decay falls at the end of
 training in both cases, so matching steps leaves the schedule unchanged. The checkpoint and
 confidence threshold are selected each epoch by the competition score on
-internal validation. The $896\times896$ full-frame run trained on an NVIDIA
-RTX~5000; the tile-trained and both downsampler runs trained on an NVIDIA A30
-partition (2g.12gb MIG slice).
+internal validation. The $896\times896$ full-frame model was trained on an
+NVIDIA RTX~5000 GPU. The tile-trained model and both downsampler models were
+trained on an NVIDIA A30 GPU.
 
 Hyperparameter selection to date has been iterative rather than a systematic
 search. Full-frame, tiled, and convolutional-downsampling runs have been explored. All model selection and threshold choices
@@ -163,8 +163,9 @@ above; only the architecture or input pipeline changes. Scores are from the
 \centering
 \small
 \caption{Ablations on the CDC internal validation split with shared training
-hyperparameters. These are not final-holdout results. Epochs are numbered from
-0.}
+settings. Score is on the validation set, not the final holdout. Conf.\ is
+the confidence cutoff picked on validation. Epoch is the best epoch, counting
+from 0.}
 \begin{tabularx}{\linewidth}{@{}lXrrr@{}}
 \toprule
 Variant & Input / inference & Score & Conf. & Epoch \\
@@ -186,8 +187,8 @@ fixed before these evaluations.
 \begin{table}[ht]
 \centering
 \small
-\caption{Final holdout results on 340 CDC images. All thresholds are fixed
-from internal validation before evaluation.}
+\caption{Final holdout results on 340 CDC images. Each model uses the
+confidence cutoff it picked on validation; nothing was tuned on these images.}
 \begin{tabularx}{\linewidth}{@{}lXrr@{}}
 \toprule
 Variant & Input / inference & Fixed conf. & Score \\
