@@ -72,6 +72,30 @@ official final holdout consists of the competition's 340-image
 bundle used for every reported experiment. Add dataset citations, license
 terms, and the competition split description.]}
 
+Image sizes vary across videos (Table~\ref{tab:resolutions}). Each frame is
+resized to the model's input size, so the same fish can cover very different
+numbers of model pixels depending on its source video.
+
+\begin{table}[ht]
+\centering
+\caption{Image resolutions across all 3,048 images in the bundle (training,
+internal validation, and final holdout combined).}
+\begin{tabular}{lrr}
+\toprule
+Resolution (width $\times$ height) & Images & Share \\
+\midrule
+$1920\times1080$ & 1,431 & 46.9\% \\
+$4096\times2160$ & 910 & 29.9\% \\
+$2236\times1440$ & 278 & 9.1\% \\
+$1280\times720$ & 220 & 7.2\% \\
+$2560\times1440$ & 209 & 6.9\% \\
+\midrule
+Total & 3,048 & 100.0\% \\
+\bottomrule
+\end{tabular}
+\label{tab:resolutions}
+\end{table}
+
 \section{Introduce the model}
 The primary baseline is RF-DETR Large, initialized from the model's
 COCO-pretrained checkpoint and configured for one fish class. The pretrained
