@@ -6,7 +6,7 @@ training method belongs in its own module under `src/fishdet/methods/`.
 ## Retraining with new data (start here)
 
 The steps below are the standard path for every retrain. The sections further
-down describe the data split, methods and evaluators.
+down describe the methods and evaluators.
 
 ### 1. Build a new bundle version on your Mac
 
@@ -110,18 +110,6 @@ sbatch --export=ALL,RUN_DIR=$HOME/koa_scratch/cdc_fish/outputs/full_image_cdc_v2
 It uses the threshold from `competition_best.json` and will not overwrite an
 existing `final_holdout.json`.
 
-## Data split
-
-- Official CDC training chunks plus the official public supplement form the
-  training pool. Only official competition data is used.
-- A deterministic chunk-level portion of that pool becomes `valid/` for
-  checkpoint and threshold selection.
-- The official `validate` split is the final holdout (`final_holdout/`). It is
-  never used for training or tuning.
-
-Image paths and metadata keep source and chunk names, so provenance survives
-transfer.
-
 ## Repository layout
 
 ```text
@@ -214,5 +202,5 @@ values. Confidence only controls which boxes are submitted.
 
 RF-DETR Large code and detection weights are Apache-2.0 according to the
 upstream project. Preserve its license and attribution notices when
-redistributing. Dataset terms are separate; keep the original supplement
-metadata with the bundle and cite the source datasets in publications.
+redistributing. The competition data may not be released or shared, so it is
+not included in this repository; never commit images or bundles.
