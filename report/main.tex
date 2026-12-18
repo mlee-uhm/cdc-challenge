@@ -132,8 +132,9 @@ number of epochs: $100 \times 2{,}493 / 25{,}712 \approx 10$ epochs. The
 learning-rate schedule has no warmup and its step decay falls at the end of
 training in both cases, so matching steps leaves the schedule unchanged. The checkpoint and
 confidence threshold are selected each epoch by the competition score on
-internal validation. \emph{[Record the GPU model of each run; request the same
-GPU type for all runs where possible.]}
+internal validation. The $896\times896$ full-frame model was trained on an
+NVIDIA RTX~5000 GPU. The tile-trained model and both downsampler models were
+trained on an NVIDIA A30 GPU.
 
 Hyperparameter selection to date has been iterative rather than a systematic
 search. Full-frame, tiled, and convolutional-downsampling runs have been explored. All model selection and threshold choices
@@ -156,25 +157,24 @@ validation results.
 Table~\ref{tab:ablations} will summarize the ablations. All variants are
 trained on the official CDC data with the shared configuration described
 above; only the architecture or input pipeline changes. Scores are from the
-215-image CDC internal validation split, not the final holdout. Tile-inference
-scores include coordinate mapping and non-maximum suppression.
+215-image CDC internal validation split, not the final holdout.
 
 \begin{table}[ht]
 \centering
 \small
 \caption{Ablations on the CDC internal validation split with shared training
-hyperparameters. These are not final-holdout results.}
-\begin{tabularx}{\linewidth}{@{}lXrrrl@{}}
+settings. Score is on the validation set, not the final holdout. Conf.\ is
+the confidence cutoff picked on validation. Epoch is the best epoch, counting
+from 0.}
+\begin{tabularx}{\linewidth}{@{}lXrrr@{}}
 \toprule
-Variant & Input / inference & Score & Conf. & Epoch & Record \\
+Variant & Input / inference & Score & Conf. & Epoch \\
 \midrule
-RF-DETR-L, full frame & $704\times704$ & --- & --- & --- & --- \\
-RF-DETR-L, full frame & $896\times896$ & --- & --- & --- & --- \\
-RF-DETR-L, tiled inference & $704$ full-frame model; tiles $896/224$, NMS IoU $0.50$ & --- & --- & --- & --- \\
-RF-DETR-L trained on tiles & full-frame inference & --- & --- & --- & --- \\
-RF-DETR-L trained on tiles & tiles $896/224$, NMS IoU $0.50$ & --- & --- & --- & --- \\
-Single-layer downsampler & $1408\to704$ & --- & --- & --- & --- \\
-Two-layer downsampler & $1408\to704$ & --- & --- & --- & --- \\
+RF-DETR-L, full frame & $704\times704$ & 0.8507 & 0.25 & 19 \\
+RF-DETR-L, full frame & $896\times896$ & 0.8515 & 0.40 & 2 \\
+RF-DETR-L trained on tiles & full-frame inference & 0.7407 & 0.15 & 1 \\
+Single-layer downsampler & $1408\to704$ & 0.8460 & 0.40 & 2 \\
+Two-layer downsampler & $1408\to704$ & 0.8586 & 0.60 & 46 \\
 \bottomrule
 \end{tabularx}
 \label{tab:ablations}
@@ -187,20 +187,17 @@ fixed before these evaluations.
 \begin{table}[ht]
 \centering
 \small
-\caption{Final holdout results on 340 CDC images. All thresholds are fixed
-from internal validation before evaluation. These cells are intentionally
-blank until the final evaluations are run.}
+\caption{Final holdout results on 340 CDC images. Each model uses the
+confidence cutoff it picked on validation; nothing was tuned on these images.}
 \begin{tabularx}{\linewidth}{@{}lXrr@{}}
 \toprule
 Variant & Input / inference & Fixed conf. & Score \\
 \midrule
-RF-DETR-L, full frame & $704\times704$ & --- & --- \\
-RF-DETR-L, full frame & $896\times896$ & --- & --- \\
-RF-DETR-L, tiled inference & $704$ full-frame model; tiles $896/224$, NMS $0.50$ & --- & --- \\
-RF-DETR-L trained on tiles & full-frame inference & --- & --- \\
-RF-DETR-L trained on tiles & tiles $896/224$, NMS $0.50$ & --- & --- \\
-Single-layer downsampler & $1408\to704$ & --- & --- \\
-Two-layer downsampler & $1408\to704$ & --- & --- \\
+RF-DETR-L, full frame & $704\times704$ & 0.25 & 0.8840 \\
+RF-DETR-L, full frame & $896\times896$ & 0.40 & 0.8940 \\
+RF-DETR-L trained on tiles & full-frame inference & 0.15 & 0.8032 \\
+Single-layer downsampler & $1408\to704$ & 0.40 & 0.8733 \\
+Two-layer downsampler & $1408\to704$ & 0.60 & 0.8945 \\
 \bottomrule
 \end{tabularx}
 \label{tab:final-holdout}
