@@ -13,10 +13,9 @@
 \pgfplotsset{compat=1.17}
 
 \title{Fish Detection in Underwater Video}
-\author{Michael Lee\thanks{Teammates on the wider pipeline:\newline
-Kanta Saito, forecasting\newline
-Christian Moore, forecasting\newline
-Elijah Saloma, tracking}}
+\author{Michael Lee\thanks{Teammates on the wider pipeline are Kanta Saito
+and Christian Moore, who worked on forecasting, and Elijah Saloma, who worked
+on tracking.}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -27,14 +26,14 @@ Elijah Saloma, tracking}}
 
 \begin{abstract}
 This project develops a single-class fish detector to be a part of the pipeline
-for the CDC 2026 Student Challenge - Modeling Life Underwater: A Fish Detection,
-Tracking, and Prediction Challenge. All models are RF-DETR Large detectors
-trained on the competition training split and its detection/tracking
-supplement: 2,708 labeled images (2,493 for training and 215 for internal
-validation), with a further 340 official images held out for testing. 
-Five variants were compared: full frames at two resolutions, a
-model trained on image tiles, and two models with a small trainable
-convolutional downsampler in front of RF-DETR. On the 340-image official
+for the CDC 2026 Student Challenge, \emph{Modeling Life Underwater: A Fish
+Detection, Tracking, and Prediction Challenge}. All models are RF-DETR Large
+detectors trained on the competition training split and its
+detection/tracking supplement. This gives 2,708 labeled images (2,493 for
+training and 215 for internal validation), with a further 340 official images
+held out for testing. We compare five variants, which are full frames at two
+resolutions, a model trained on image tiles, and two models with a small
+trainable convolutional downsampler in front of RF-DETR. On the 340-image official
 holdout, the two-layer downsampler (0.8945) and the $896\times896$ full-frame
 model (0.8940) are tied for the best competition score (mean F1 over IoU
 thresholds 0.50 to 0.85).
@@ -51,7 +50,7 @@ to process far more video and is the first step of any pipeline that also
 tracks fish or predicts their motion~\cite{villon2018,saleh2020}.
 
 Given an RGB video frame, the model predicts a set of fish bounding boxes and
-associated confidence scores. The task is single-class object detection: all
+associated confidence scores. The task is single-class object detection, so all
 annotated fish are mapped to one class. At evaluation time, boxes below a
 confidence cutoff are discarded, and the remaining boxes are matched to ground
 truth independently in each frame. The competition score does not use the
@@ -66,7 +65,7 @@ simpler methods fall short. Background subtraction fails when the camera or
 the water moves, and hand-built features cannot cover the wide range of fish
 shapes, sizes, and colors. A learned detector can pick up these patterns
 from labeled examples, and the 12,062 labeled boxes in the
-training split are enough to fine-tune a pretrained detector. More details 
+training split are enough to fine-tune a pretrained detector. More details
 about the competition are on the challenge website~\cite{cdc2026}.
 
 \paragraph{Overview of results} We fine-tuned five variants of the RF-DETR
@@ -80,7 +79,7 @@ we trace to a mismatch in fish scale between training and testing. Every
 model scored higher on the holdout than on our internal validation split, and
 the five models rank in the same order on both.
 
-\section{Related Work}
+\section{Related work}
 \paragraph{General object detectors} Two-stage detectors such as Faster
 R-CNN~\cite{fasterrcnn} first propose candidate regions and then classify and
 refine each one. One-stage detectors such as YOLO~\cite{yolo} predict boxes
@@ -137,15 +136,15 @@ Both datasets were provided to participants by the challenge
 organizers~\cite{cdc2026} through a shared Google Drive folder. The
 detection/tracking supplement was the competition's second data release.
 The data are not publicly redistributable, so no images or annotations are
-included with this report, so only aggregate counts and scores are reported.
+included with this report, and only aggregate counts and scores are reported.
 
 The data consist of sequences of images from underwater videos. All the videos
 are recorded at 30 frames per second, so consecutive frames are 1/30~s apart.
 Each image is named with eight digits, \texttt{VVCCSFFF}. The first two
 (\texttt{VV}) identify the source video, and the next two (\texttt{CC}) give
 the chunk number within that video. The fifth digit (\texttt{S}) marks the
-split: 1 for training, 2 for validation, 3 for the private test/holdout set,
-and 4 for supplemental data. The last three digits (\texttt{FFF}) give the
+split. It is 1 for training, 2 for validation, 3 for the private test or
+holdout set, and 4 for supplemental data. The last three digits (\texttt{FFF}) give the
 frame's position within its chunk, starting at 001. For example,
 \texttt{01044001.jpg} is the first frame of chunk 04 from video 01, in the
 supplemental set. In total there are 176 sequences (17 official, 159
@@ -198,8 +197,9 @@ Total & 3,048 & 100.0\% \\
 \section{Model}
 Every variant is built on RF-DETR Large, initialized from the model's
 COCO-pretrained checkpoint and configured for one fish class. The pretrained
-90-class detection head is reinitialized for the one-class task. We use the 
-\texttt{rfdetr} package, version 1.13.2 (Apache License 2.0), with PyTorch 2.15.0. Figure~\ref{fig:pipeline} shows the full pipeline.
+90-class detection head is reinitialized for the one-class task. We use the
+\texttt{rfdetr} package, version 1.13.2 (Apache License 2.0), with PyTorch
+2.15.0. Figure~\ref{fig:pipeline} shows the full pipeline.
 
 \begin{figure}[htbp]
 \centering
@@ -233,7 +233,7 @@ same in every run.}
 \end{figure}
 
 RF-DETR was chosen for three reasons. First, it is a detection
-transformer: it predicts a fixed set of boxes and matches them one to one
+transformer. It predicts a fixed set of boxes and matches them one to one
 with the ground truth during training, so it needs no anchor boxes and no
 non-maximum suppression. This suits crowded scenes where fish overlap.
 Second, its backbone is a vision transformer pretrained on a very large image
@@ -279,20 +279,20 @@ detection loss. Figure~\ref{fig:downsamplers} compares the two designs.
   arr/.style={-{Stealth[length=2mm]}, thick}]
 % single layer
 \node[font=\small\bfseries, anchor=west] (t1) at (0,1.2) {(a) Single-layer downsampler};
-\node[box] (a0) at (0.9,0) {$1408^2\times3$};
-\node[box=orange!20, right=of a0] (a1) {Conv $4\times4$, stride 2\\$3\to3$ channels\\(init.\ = avg.\ pool)};
-\node[box=blue!12, right=of a1] (a2) {$704^2\times3$\\to RF-DETR};
+\node[box] (a0) at (0.9,0) {$1408\times1408$};
+\node[box=orange!20, right=of a0] (a1) {Conv $4\times4$, stride 2\\$3\to3$ channels\\(starts as avg.\ pool)};
+\node[box=blue!12, right=of a1] (a2) {$704\times704$\\to RF-DETR};
 \draw[arr] (a0) -- (a1);
 \draw[arr] (a1) -- (a2);
 % two layer
 \node[font=\small\bfseries, anchor=west] (t2) at (0,-1.5) {(b) Two-layer downsampler};
-\node[box] (b0) at (0.9,-3.3) {$1408^2\times3$};
+\node[box] (b0) at (0.9,-3.3) {$1408\times1408$};
 \node[box, right=1.0cm of b0, yshift=0.9cm] (p) {Avg.\ pool $2\times2$};
-\node[box=orange!20, right=1.0cm of b0, yshift=-0.9cm] (c1) {Conv $3\times3$, s2\\$3\to16$};
+\node[box=orange!20, right=1.0cm of b0, yshift=-0.9cm] (c1) {Conv $3\times3$, stride 2\\$3\to16$ channels};
 \node[box=orange!20, right=of c1] (g) {GELU};
-\node[box=orange!20, right=of g] (c2) {Conv $3\times3$\\$16\to3$ (init.\ 0)};
+\node[box=orange!20, right=of g] (c2) {Conv $3\times3$\\$16\to3$ channels\\(starts at zero)};
 \node[circle, draw, thick, inner sep=1pt] (plus) at ($(c2.east)+(0.8,0.9)$) {$+$};
-\node[box=blue!12, right=0.6cm of plus] (b2) {$704^2\times3$\\to RF-DETR};
+\node[box=blue!12, right=0.6cm of plus] (b2) {$704\times704$\\to RF-DETR};
 \draw[arr] (b0.east) -- ++(0.35,0) |- (p.west);
 \draw[arr] (b0.east) -- ++(0.35,0) |- (c1.west);
 \draw[arr] (c1) -- (g);
@@ -318,7 +318,7 @@ dropped.
 
 \paragraph{Resizing} RF-DETR's default pipeline (\texttt{rfdetr} 1.13.2)
 resizes every image to a square of the model's input size, so the aspect
-ratio is not kept: a $1920\times1080$ frame and a $4096\times2160$ frame are
+ratio is not kept. A $1920\times1080$ frame and a $4096\times2160$ frame are
 both stretched to the same square. The square side is 704 or 896 pixels
 for the full-frame models, 896 for the tiled model, and 1408 for the two
 downsampler models, whose learned front end then reduces it to 704.
@@ -326,21 +326,22 @@ Validation and holdout images get only this resize, with no augmentation.
 
 \paragraph{Augmentation} Training uses RF-DETR's default augmentation,
 with no extra settings. Each training image goes through one of two paths,
-chosen at random with equal probability: (a) a direct resize to the square
-input size, or (b) a resize so that the shorter side is 400, 500 or 600
-pixels, a random crop with sides between 384 and 600 pixels, and a resize
-of that crop to the square input size. Boxes are cut to the crop. Each
+chosen at random with equal probability. Path (a) is a direct resize to the
+square input size. Path (b) resizes the image so that the shorter side is 400,
+500, or 600 pixels, takes a random crop with sides between 384 and 600 pixels,
+and resizes that crop to the square input size. Boxes are cut to the crop. Each
 image is then flipped horizontally with probability 0.5. Multi-scale
 training is turned off, so every model always sees one fixed input size.
 
-\paragraph{Normalization} Pixel values are scaled to $[0,1]$ and
-normalized with the ImageNet mean $(0.485, 0.456, 0.406)$ and standard
-deviation $(0.229, 0.224, 0.225)$, matching the COCO-pretrained weights.
+\paragraph{Normalization} Pixel values are scaled to $[0,1]$ and then
+normalized to match the COCO-pretrained weights. We use the ImageNet means
+of 0.485, 0.456, and 0.406 and standard deviations of 0.229, 0.224, and 0.225
+for the red, green, and blue channels.
 
 \paragraph{Tiles} For the tiled model, each training frame is cut into
 overlapping $896\times896$ tiles with 224 pixels of overlap (a stride of
 672 pixels), and the last tile in each row and column is shifted so it ends
-at the image edge. Each box is given to exactly one tile: the one whose
+at the image edge. Each box is given to exactly one tile, the one whose
 central region contains the box center. The box is then clipped to that
 tile. This turns the 2,493 training frames into 25,712 tiles. Validation
 and holdout images are not tiled. The tiled model is evaluated on full
@@ -348,8 +349,8 @@ frames like all other models.
 
 \section{Evaluation protocol}
 The internal validation split is used for checkpoint selection and
-confidence-threshold selection. It contains whole chunks held out from the 
-competition training and supplemental data. Each chunk is assigned to training 
+confidence-threshold selection. It contains whole chunks held out from the
+competition training and supplemental data. Each chunk is assigned to training
 or validation by a fixed, seeded hash of its source and chunk name, with about
 one chunk in ten going to validation. This gives 215 of the 2,708 images (about 8\%).
 Because consecutive frames are only 1/30~s apart and look almost the same,
@@ -379,14 +380,14 @@ of it while the detector and training settings stay fixed.
 
 \section{Hyperparameters and training}
 All variants use one shared training configuration, so that only the
-architecture or input pipeline differs between them: the official-data
+architecture or input pipeline differs between them. The settings are the official-data
 bundle, a maximum of 100 epochs with no early stopping, learning rate
 $10^{-4}$, micro-batch size 4 with gradient accumulation of 4 (effective batch
 16), fp16 mixed precision, no EMA, no multi-scale resizing, and random seed
 42. The tiled variant trains on overlapping $896\times896$ crops, which gives
 about ten times as many training images (25,712 tiles from 2,493 frames), so
 it is trained for the same number of optimizer steps rather than the same
-number of epochs: $100 \times 2{,}493 / 25{,}712 \approx 10$ epochs. The
+number of epochs, $100 \times 2{,}493 / 25{,}712 \approx 10$ epochs. The
 learning-rate schedule has no warmup and its step decay falls at the end of
 training in both cases, so matching steps leaves the schedule unchanged. The
 checkpoint and confidence threshold are selected each epoch by the competition
@@ -404,11 +405,12 @@ Table~\ref{tab:ablations}, which use the shared settings above.
 Table~\ref{tab:hyperparams} lists the settings that were varied, the values
 tried, and the values used in the final runs.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \small
 \caption{Hyperparameters tuned by hand. \emph{Final} is the value used in the
 five runs of Table~\ref{tab:ablations}.}
+\label{tab:hyperparams}
 \begin{tabularx}{\linewidth}{@{}lXX@{}}
 \toprule
 Hyperparameter & Values tried & Final \\
@@ -425,7 +427,6 @@ Batch size & automatic (set by GPU memory), or fixed & micro-batch 4,
 Precision & automatic (bf16 or fp16, depending on the GPU), or fp16 & fp16 \\
 \bottomrule
 \end{tabularx}
-\label{tab:hyperparams}
 \end{table}
 
 \subsection{Alternatives considered and course concepts}
@@ -435,7 +436,7 @@ both move. A CNN detector such as YOLO or Faster R-CNN would also work, but
 it needs NMS, which can delete one of two overlapping fish, and its
 pretraining is weaker than RF-DETR's DINOv2 backbone. For small fish we
 compared three ways to give the detector more detail. These were a larger
-input ($896$ instead of $704$), training on tiles in the style of
+input (896 instead of 704 pixels), training on tiles in the style of
 SAHI~\cite{sahi}, and a learned downsampler in the style of Talebi and
 Milanfar~\cite{talebi2021}. Running inference on tiles as well was left for
 future work because it multiplies inference cost and needs a box-merging
@@ -453,7 +454,7 @@ step.
         operation.
   \item \textbf{Overfitting and model selection} We picked the checkpoint by
         validation score rather than taking the last epoch. Three models
-        peaked within the first few epochs (see the discussion section),
+        peaked within the first few epochs (Section~\ref{sec:discussion}),
         which is a clear sign of fast overfitting on a small dataset.
   \item \textbf{Controlled experiments} Every final run shares one
         configuration and one random seed, so differences in score come from
@@ -470,25 +471,25 @@ internal validation split, not the final holdout. The two-layer downsampler
 has the best validation score (0.8586), and training on tiles is clearly
 worse than every full-frame variant.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \small
 \caption{Ablations on the CDC internal validation split with shared training
-settings. Score is on the validation set, not the final holdout. Conf.\ is
+settings. All variants are RF-DETR Large. Score is on the validation set, not the final holdout. Conf.\ is
 the confidence cutoff picked on validation. Epoch is the best epoch, counting
 from 0.}
+\label{tab:ablations}
 \begin{tabularx}{\linewidth}{@{}lXrrr@{}}
 \toprule
 Variant & Input / inference & Score & Conf. & Epoch \\
 \midrule
-RF-DETR-L, full frame & $704\times704$ & 0.8507 & 0.25 & 19 \\
-RF-DETR-L, full frame & $896\times896$ & 0.8515 & 0.40 & 2 \\
-RF-DETR-L trained on tiles & full-frame inference & 0.7407 & 0.15 & 1 \\
+Full frame & $704\times704$ & 0.8507 & 0.25 & 19 \\
+Full frame & $896\times896$ & 0.8515 & 0.40 & 2 \\
+Trained on tiles & full-frame inference & 0.7407 & 0.15 & 1 \\
 Single-layer downsampler & $1408\to704$ & 0.8460 & 0.40 & 2 \\
 Two-layer downsampler & $1408\to704$ & 0.8586 & 0.60 & 46 \\
 \bottomrule
 \end{tabularx}
-\label{tab:ablations}
 \end{table}
 
 \subsection{Final holdout}
@@ -502,54 +503,56 @@ The two-layer downsampler (0.8945) and the $896\times896$ full-frame model
 (0.8940) have the highest scores. Both beat the $704\times704$ baseline
 (0.8840), and the tiled model is again the weakest (0.8032).
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \small
 \caption{Final holdout results on 340 CDC images. Each model uses the
-confidence cutoff it picked on validation.}
+confidence cutoff (Conf.) it picked on validation.}
+\label{tab:final-holdout}
 \begin{tabularx}{\linewidth}{@{}lXrr@{}}
 \toprule
-Variant & Input / inference & Fixed conf. & Score \\
+Variant & Input / inference & Conf. & Score \\
 \midrule
-RF-DETR-L, full frame & $704\times704$ & 0.25 & 0.8840 \\
-RF-DETR-L, full frame & $896\times896$ & 0.40 & 0.8940 \\
-RF-DETR-L trained on tiles & full-frame inference & 0.15 & 0.8032 \\
+Full frame & $704\times704$ & 0.25 & 0.8840 \\
+Full frame & $896\times896$ & 0.40 & 0.8940 \\
+Trained on tiles & full-frame inference & 0.15 & 0.8032 \\
 Single-layer downsampler & $1408\to704$ & 0.40 & 0.8733 \\
 Two-layer downsampler & $1408\to704$ & 0.60 & 0.8945 \\
 \bottomrule
 \end{tabularx}
-\label{tab:final-holdout}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  ybar, bar width=12pt, width=0.95\linewidth, height=6.2cm,
-  ymin=0.70, ymax=0.92,
+  ybar=2pt, bar width=12pt, width=0.95\linewidth, height=6.2cm,
+  ymin=0.70, ymax=0.96,
   ylabel={Competition score},
   symbolic x coords={FF704,FF896,Tiles,DS1,DS2},
-  xticklabels={Full frame 704, Full frame 896, Tiles, 1-layer DS, 2-layer DS},
-  xtick=data, x tick label style={font=\footnotesize},
-  nodes near coords, every node near coord/.append style={font=\tiny,
-    /pgf/number format/fixed, /pgf/number format/precision=4},
+  xticklabels={{Full frame\\$704\times704$}, {Full frame\\$896\times896$},
+    {Trained on\\tiles}, {Single-layer\\downsampler}, {Two-layer\\downsampler}},
+  xtick=data, x tick label style={font=\footnotesize, align=center},
+  nodes near coords, every node near coord/.append style={font=\scriptsize,
+    rotate=90, anchor=west, /pgf/number format/fixed,
+    /pgf/number format/fixed zerofill, /pgf/number format/precision=4},
   legend style={at={(0.5,1.03)}, anchor=south, legend columns=2,
     font=\footnotesize, draw=none},
   enlarge x limits=0.12]
-\addplot[fill=blue!45, draw=blue!70!black] coordinates
+\addplot[fill=gray!35, draw=black!70] coordinates
   {(FF704,0.8507) (FF896,0.8515) (Tiles,0.7407) (DS1,0.8460) (DS2,0.8586)};
-\addplot[fill=orange!60, draw=orange!80!black] coordinates
+\addplot[fill=black!70, draw=black] coordinates
   {(FF704,0.8840) (FF896,0.8940) (Tiles,0.8032) (DS1,0.8733) (DS2,0.8945)};
 \legend{Internal validation (215 images), Official holdout (340 images)}
 \end{axis}
 \end{tikzpicture}
 \caption{Competition score of each variant on internal validation and on the
 official holdout. The ranking is the same on both splits, and every model
-scores higher on the holdout. DS means downsampler.}
+scores higher on the holdout.}
 \label{fig:scores}
 \end{figure}
 
-\section{Discussion and limitations}
+\section{Discussion and limitations}\label{sec:discussion}
 \paragraph{Best model} The two-layer downsampler (0.8945) and the
 $896\times896$ full-frame model (0.8940) are tied on the holdout. A
 difference of 0.0005 on 340 images is too small to call either one better.
@@ -598,7 +601,7 @@ systems, underwater visibility, fish appearance, image resolution, and
 annotation practices. Resolution alone already varies across five sizes in
 this dataset (Table~\ref{tab:resolutions}). These differences could improve
 robustness or introduce negative transfer. Generalization to new cameras,
-locations, species, or environmental conditions is not established by the 
+locations, species, or environmental conditions is not established by the
 current results.
 
 We expect the model to hold up on new chunks from the same cameras and
@@ -636,8 +639,8 @@ in a single frame.
 
 \begin{thebibliography}{99}
 \bibitem{cdc2026}
-CDC 2026 Student Challenge. Modeling Life Underwater: A Fish Detection,
-Tracking, and Prediction Challenge. IEEE Control Systems Society, 2026.
+CDC 2026 Student Challenge. \emph{Modeling Life Underwater: A Fish
+Detection, Tracking, and Prediction Challenge}. IEEE Control Systems Society, 2026.
 \url{https://cdc2026.ieeecss.org/students/student-competition}.
 Accessed December 2026.
 
@@ -646,6 +649,7 @@ I.~Robinson, P.~Robicheaux, M.~Popov, D.~Ramanan, and N.~Peri.
 RF-DETR: Neural architecture search for real-time detection transformers.
 In \emph{International Conference on Learning Representations (ICLR)}, 2026.
 arXiv preprint arXiv:2511.09554.
+
 \bibitem{fasterrcnn}
 S.~Ren, K.~He, R.~Girshick, and J.~Sun.
 Faster R-CNN: Towards real-time object detection with region proposal
