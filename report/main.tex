@@ -13,7 +13,10 @@
 \pgfplotsset{compat=1.17}
 
 \title{Fish Detection in Underwater Video}
-\author{Michael Lee}
+\author{Michael Lee\thanks{Teammates on the wider pipeline:\newline
+Kanta Saito, forecasting\newline
+Christian Moore, forecasting\newline
+Elijah Saloma, tracking}}
 \date{December 18, 2026}
 
 \begin{document}
@@ -243,20 +246,20 @@ The architecture is described by Robinson et al.~\cite{rfdetr}.
 Five variants were trained. Each one changes only the input pipeline or a
 small front end, but the detector itself is the same.
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Full frame, $704\times704$.} The baseline. Each whole frame is
+  \item \textbf{Full frame, $704\times704$} The baseline. Each whole frame is
         resized to $704\times704$ and passed to RF-DETR.
-  \item \textbf{Full frame, $896\times896$.} The same as the baseline, at a
+  \item \textbf{Full frame, $896\times896$} The same as the baseline, at a
         higher input resolution.
-  \item \textbf{Trained on tiles.} The model is trained on overlapping
+  \item \textbf{Trained on tiles} The model is trained on overlapping
         $896\times896$ crops of each frame and then run on full frames at
         inference time. Neighboring tiles overlap by 224 pixels, so that a
         fish at the edge of one tile is not cut off in the next.
-  \item \textbf{Single-layer downsampler.} Each frame is resized to
+  \item \textbf{Single-layer downsampler} Each frame is resized to
         $1408\times1408$, and one trainable convolution (3 to 3 channels,
         $4\times4$ kernel, stride 2) reduces it to $704\times704$ before
         RF-DETR. The convolution starts as a $2\times2$ average pool, so at
         the start of training it behaves like ordinary resizing.
-  \item \textbf{Two-layer downsampler.} The $1408\times1408$ frame is reduced
+  \item \textbf{Two-layer downsampler} The $1408\times1408$ frame is reduced
         by a $2\times2$ average pool, and a small two-convolution branch adds
         a learned correction to it (a $3\times3$, stride-2 convolution to 16
         channels, a GELU, and a $3\times3$ convolution back to 3 channels).
@@ -440,26 +443,19 @@ step.
 
 \paragraph{Course concepts} Several ideas from the course shaped the work.
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Transfer learning.} We fine-tune a detector pretrained on COCO
-        with a backbone pretrained on a much larger image set, instead of
-        training from scratch on 2,493 images. Only the class head is
-        reinitialized.
-  \item \textbf{Train, validation, and test splits without leakage.}
+  \item \textbf{Train, validation, and test splits without leakage}
         Consecutive frames are nearly identical, so a random frame-level split
         would leak training images into validation. We split by whole chunk
         instead, and we kept the official holdout untouched until the very end.
-  \item \textbf{Convolutions and residual learning.} The downsamplers are
+  \item \textbf{Convolutions and residual learning} The downsamplers are
         small CNNs. The two-layer version learns a residual on top of average
         pooling, and both are initialized so they start out as a known, safe
         operation.
-  \item \textbf{Overfitting and model selection.} We picked the checkpoint by
+  \item \textbf{Overfitting and model selection} We picked the checkpoint by
         validation score rather than taking the last epoch. Three models
         peaked within the first few epochs (see the discussion section),
         which is a clear sign of fast overfitting on a small dataset.
-  \item \textbf{Data augmentation and normalization.} Random crops, flips,
-        and ImageNet normalization match the input statistics the backbone was
-        pretrained on and help it generalize.
-  \item \textbf{Controlled experiments.} Every final run shares one
+  \item \textbf{Controlled experiments} Every final run shares one
         configuration and one random seed, so differences in score come from
         the input method alone.
 \end{itemize}
